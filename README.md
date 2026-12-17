@@ -26,7 +26,7 @@ The repository contains:
 | `field_peaks.csv` | For each DeepJEB design and load case: the peak signed von Mises stress over all nodes (`peak_all`, the dataset label) and over nodes more than 3, 6 and 10 mm from the coupled interface nodes (`peak_far3/6/10`), in MPa. |
 | `raw/`, `far6/` | Surrogate predictions (`predictions.csv`: model, seed, set, id, load case, FE label, prediction), descriptors and result summaries for raw and far-field (r > 6 mm) labels. |
 | `raw/splits.json` | Design-level train / calibration / test splits. |
-| `gci_table.csv`, `gci/` | Abaqus peaks on the original and h/2 meshes for 11 designs. |
+| `gci_table.csv`, `refinement_peaks_abaqus.json` | Abaqus peaks (all nodes / > 6 mm from couplings) on the original (L0) and h/2 (L1) meshes for 12 designs. The L1 mesh of design 102_249 was rejected by the pre-processor and has no results. |
 | `naca_tn2566_*.json`, `figs/naca_table.csv` | NACA TN-2566 FE results at all mesh levels. |
 | `rev/` | Design-level certification, radius sensitivity, geometry-shift and class-size results. |
 
