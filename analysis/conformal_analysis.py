@@ -58,6 +58,7 @@ def metrics(dec, ytrue, allow):
         "cert_fail": float(np.mean(dec == "fail")),
         "false_safe": float(np.mean((dec == "pass") & fail)),
         "false_safe_given_fail": float(np.sum((dec == "pass") & fail) / max(fail.sum(), 1)),
+        "fail_given_pass_num": float(np.sum((dec == "pass") & fail)), "pass_num": float(np.sum(dec == "pass")),
         "false_fail": float(np.mean((dec == "fail") & ~fail)),
         "true_fail_rate": float(np.mean(fail)),
     }
@@ -154,8 +155,9 @@ def load(pred_csv, desc_dj, desc_sj):
     df = df[(df.y_true > 0) & (df.y_pred > 0)].copy()
     df["s"] = np.log(df.y_true) - np.log(df.y_pred)
     ddj = pd.read_csv(desc_dj, dtype={"id": str}); dsj = pd.read_csv(desc_sj, dtype={"id": str})
-    src_ids = set(df[df.set.isin(["cal", "test_id"])].id)
-    k_src = ddj[ddj.id.isin(src_ids)]["k99"].astype(float).values
+    # class edges from the training designs only (no calibration or test design enters the taxonomy)
+    train = set(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "splits.json")))["train"])
+    k_src = ddj[ddj.id.isin(train)].drop_duplicates("id")["k99"].astype(float).values
     edges = np.quantile(k_src, [1 / 3, 2 / 3])
     kmap = dict(zip(ddj.id, ddj.k99.astype(float))); kmap.update({("sj", i): v for i, v in zip(dsj.id, dsj.k99.astype(float))})
     kk = np.array([kmap[("sj", i)] if st == "simjeb" else kmap.get(i, np.nan) for i, st in zip(df.id, df.set)])

@@ -63,6 +63,10 @@ def exp_design(df, alphas=(0.05,), allows=(250, 350, 450, 587), R=R, seed=11):
                     mh = np.log(P / S).max(1); fail = (Y > S).any(1)
                     tp = conf_quantile_lo(mh[c][fail[c]], a); tf = conf_quantile(mh[c][~fail[c]], a)
                     out["design outcome-conditional"] = np.where(mh[t] > tf, "fail", np.where(mh[t] < tp, "pass", "defer"))
+                    # 5 as 4, with the rank chosen so that the bound holds for 90% of calibration sets (exact Beta law)
+                    nf = int(fail[c].sum()); ks = np.arange(1, nf + 1); ok = ks[Beta.cdf(a, ks, nf + 1 - ks) >= 0.90] if nf else []
+                    tp90 = np.sort(mh[c][fail[c]])[ok.max() - 1] if len(ok) else -np.inf
+                    out["design label-conditional, 90% confidence"] = np.where(mh[t] > tf, "fail", np.where(mh[t] < tp90, "pass", "defer"))
                     for k, dec in out.items():
                         m = design_metrics(dec, Y[t], S); m.update(model=model, seed=sd, rep=r, alpha=a, allow=S, rule=k,
                                                                   n_cal_fail=int(fail[c].sum()))
