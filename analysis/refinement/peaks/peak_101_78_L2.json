@@ -1,0 +1,62 @@
+{
+ "VER": {
+  "vm_max_all": 3225.7918501699255,
+  "vm_max_far": 204.89766697321699,
+  "n_nodes": 2270015,
+  "peak_node": 101485873,
+  "peak_xyz": [
+   -24.269346237182617,
+   -82.2838134765625,
+   23.637117385864258
+  ],
+  "peak_in_refined": true,
+  "peak_on_interface": false,
+  "vm_max_far_refined": 204.89766697321699,
+  "vm_max_far_coarse": 132.42911742098707
+ },
+ "HOR": {
+  "vm_max_all": 1751.5200949884165,
+  "vm_max_far": 165.51129201905414,
+  "n_nodes": 2270015,
+  "peak_node": 101864014,
+  "peak_xyz": [
+   16.139347076416016,
+   -51.32533264160156,
+   37.239662170410156
+  ],
+  "peak_in_refined": true,
+  "peak_on_interface": false,
+  "vm_max_far_refined": 165.51129201905414,
+  "vm_max_far_coarse": 129.65635057430487
+ },
+ "DIA": {
+  "vm_max_all": 1536.9788794297474,
+  "vm_max_far": 136.38287879622385,
+  "n_nodes": 2270015,
+  "peak_node": 101907172,
+  "peak_xyz": [
+   -23.394887924194336,
+   -82.00887298583984,
+   24.347951889038086
+  ],
+  "peak_in_refined": true,
+  "peak_on_interface": false,
+  "vm_max_far_refined": 136.38287879622385,
+  "vm_max_far_coarse": 89.69900944751083
+ },
+ "TOR": {
+  "vm_max_all": 851.82452009433,
+  "vm_max_far": 243.9162832697834,
+  "n_nodes": 2270015,
+  "peak_node": 101485873,
+  "peak_xyz": [
+   -24.269346237182617,
+   -82.2838134765625,
+   23.637117385864258
+  ],
+  "peak_in_refined": true,
+  "peak_on_interface": false,
+  "vm_max_far_refined": 243.9162832697834,
+  "vm_max_far_coarse": 144.64463805249287
+ }
+}
