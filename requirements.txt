@@ -6,3 +6,6 @@ matplotlib
 torch          # surrogate training (surrogates/)
 trimesh        # surface sampling (data_prep/prep_points.py)
 rtree
+python-pptx
+lxml
+Pillow
