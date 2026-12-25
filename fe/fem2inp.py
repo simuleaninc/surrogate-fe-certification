@@ -47,16 +47,16 @@ def N10(L):
 # parent local "vertex" positions of the 10 nodes in barycentric coordinates
 BV = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1], [.5, .5, 0, 0], [0, .5, .5, 0], [.5, 0, .5, 0],
                [.5, 0, 0, .5], [0, .5, 0, .5], [0, 0, .5, .5]], float)
-def refine(X, T):
+def _refine(X, T, force=None):
     Xn = dict(X); nid = max(X) + 1; key2id = {}
     out = []
-    for t in T:
+    for ip, t in enumerate(T):
         P = np.array([X[n] for n in t])
         # 8 linear children in terms of parent's 10 nodes (indices 0..9)
         a, b, c, d, ab, bc, ca, ad, bd, cd = range(10)
         diag = [((ab, cd), (ca, bd), (ad, bc))]
         dl = [np.linalg.norm(P[i] - P[j]) for i, j in diag[0]]
-        k = int(np.argmin(dl)); p, q = diag[0][k]
+        k = int(np.argmin(dl)) if not force or ip not in force else force[ip]; p, q = diag[0][k]
         kids = [(a, ab, ca, ad), (ab, b, bc, bd), (ca, bc, c, cd), (ad, bd, cd, d)]
         oct_ = {0: [(ab, cd), [(ab, bc, ca, cd), (ab, ca, ad, cd), (ab, ad, bd, cd), (ab, bd, bc, cd)]],
                 1: [(ca, bd), [(ca, ab, bc, bd), (ca, bc, cd, bd), (ca, cd, ad, bd), (ca, ad, ab, bd)]],
@@ -76,6 +76,29 @@ def refine(X, T):
                 mids.append(key2id[key])
             out.append(gl + mids)
     return Xn, np.array(out, dtype=np.int64)
+
+def _dN(r, s, t):
+    l = 1 - r - s - t
+    return np.array([[1 - 4 * l] * 3, [4 * r - 1, 0, 0], [0, 4 * s - 1, 0], [0, 0, 4 * t - 1], [4 * (l - r), -4 * r, -4 * r], [4 * s, 4 * r, 0],
+                     [-4 * s, 4 * (l - s), -4 * s], [-4 * t, -4 * t, 4 * (l - t)], [4 * t, 0, 4 * r], [0, 4 * t, 4 * s]])
+def min_detj(X, T):
+    """smallest Jacobian determinant of each C3D10 element over its four integration points"""
+    P = np.zeros((max(X) + 1, 3)); P[list(X)] = np.array(list(X.values()))
+    a, b = 0.58541020, 0.13819660
+    return np.min([np.linalg.det(np.einsum("eni,nj->eij", P[T], _dN(*g))) for g in ((b, b, b), (a, b, b), (b, a, b), (b, b, a))], axis=0)
+def refine(X, T):
+    """Eightfold split along the shortest interior diagonal. A parent whose split holds an inverted child is split along
+    the diagonal with the largest minimum Jacobian instead. The diagonal lies inside the parent, so faces still match."""
+    X1, T1 = _refine(X, T); bad = np.unique(np.where(min_detj(X1, T1) <= 0)[0] // 8)
+    if len(bad) == 0: return X1, T1
+    force = {}
+    for p in bad:
+        sc = []
+        for k in range(3):
+            xs, ts = _refine({int(n): X[int(n)] for n in T[p]}, T[p:p + 1], {0: k}); sc.append(min_detj(xs, ts).min())
+        force[int(p)] = int(np.argmax(sc)); print("parent", int(p), "diagonal scores", np.round(sc, 6), flush=True)
+    X1, T1 = _refine(X, T, force); assert (min_detj(X1, T1) > 0).all()
+    return X1, T1
 
 def write_inp(path, X, T, R2, R3, F, M, SPC, mat, title):
     E, nu = mat
