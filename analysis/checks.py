@@ -28,7 +28,7 @@ for (m, s), p in P.items():
         mh = np.log(p / S).max(1); f = (Y > S).any(1); tp = conf_quantile_lo(mh[cal & f], .05); tf = conf_quantile(mh[cal & ~f], .05)
         rows[-1]["cond%d" % S] = "%d/%d" % (((mh < tp) & f & tst).sum(), (f & tst).sum())
 fx = pd.DataFrame(rows); fx.to_csv("checks/fixed_split.csv", index=False); print(fx.to_string())
-# 2 design-level rule per surrogate, halvings as in extra_analysis.py; 3 bootstrap over designs
+# 2 design-level rule per surrogate, halvings as in extra_analysis.py; 3 bootstrap of the factor (design-level intervals: bootstrap_design.py)
 def design(p, Y, S, c, t, a=.05, rule="avg"):
     mh = np.log(p / S).max(1); f = (Y > S).any(1); tp = conf_quantile_lo(mh[c][f[c]], a); tf = conf_quantile(mh[c][~f[c]], a)
     fa = mh[t] > tf; pa = (mh[t] < tp) & ~fa; ft = f[t]
@@ -48,15 +48,12 @@ rows = []
 for (m, s), p in P.items():
     for S, r in table(p, Y, 300, np.random.default_rng(11)).items(): rows.append(dict(model=m, seed=s, S=S, **r))
 tb = pd.DataFrame(rows).groupby(["model", "S"]).mean(numeric_only=True).drop(columns="seed"); tb.to_csv("checks/design_by_model.csv"); print(tb.round(3).to_string())
-B = 400; rng = np.random.default_rng(5); bs = []; gb = []
+B = 4000; rng = np.random.default_rng(5); gb = []
 for b in range(B):
     w = np.bincount(rng.integers(0, len(pool), len(pool)), minlength=len(pool)); ix = np.repeat(np.arange(len(pool)), w)
     gb.append([np.mean([np.exp(conf_quantile(np.log(Y / P[("pointnet", s)])[ix, j], .05)) for s in range(3)]) for j in range(4)])
-    r = table(P[("pointnet", b % 3)], Y, 12, rng, w); bs.append([[r[S][k] for k in ("fe", "cond", "cert_pass", "fe_passonly")] for S in r])
-g = np.array(gb); bs = np.array(bs); ci = lambda a: np.percentile(a, [2.5, 97.5], axis=0)
+g = np.array(gb); ci = lambda a: np.percentile(a, [2.5, 97.5], axis=0)
 print("gamma CI", dict(zip(LC, ci(g).T.round(2).tolist()))); out["gamma_ci"] = dict(zip(LC, ci(g).T.round(3).tolist()))
-for i, S in enumerate((250, 350, 450, 587)):
-    out["ci_%d" % S] = {k: ci(bs[:, i, j]).round(3).tolist() for j, k in enumerate(("fe", "cond", "cert_pass", "fe_passonly"))}; print(S, out["ci_%d" % S], "n fail", int((Y > S).any(1).sum()))
 # 4 exceedance by stress level and against a lognormal factor
 ex = []
 for s in range(3):
