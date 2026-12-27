@@ -1,10 +1,10 @@
 """FE-image figures as PowerPoint slides. Abaqus/CAE renders are only cropped; arrows, markers and letters are
 separate PowerPoint objects placed at the projected positions of model nodes (parallel camera of the render)."""
 import sys, os, json, numpy as np
-sys.path.insert(0, ".")
+sys.path.insert(0, "./")
 from pptfig import *
 from PIL import Image
-R = "fe_renders"; O = "ppt/"; C = O + "crops"; os.makedirs(C, exist_ok=True)
+R = ".//rb"; O = ".//ppt/"; C = O + "crops"; os.makedirs(C, exist_ok=True)
 def bbox(name, pad=0):
     a = np.array(Image.open(os.path.join(R, name)).convert("L")) < 250
     ys, xs = np.where(a.any(1))[0], np.where(a.any(0))[0]
@@ -31,6 +31,11 @@ for r_, row in enumerate(D):
         picture(s, path, x, y, w, h); letter(s, x, y + 0.3, "abcdef"[3 * r_ + c_])
         label(s, x, y + h + 0.3, w, 4, "*k*_{99} = %.2f mm^{\u22121}" % K99[d], align=PP_ALIGN.CENTER)
 out(p, "Fig_designs")
+
+def colorbar(s, name, vals, x, y, wbar, hbar):
+    """Abaqus color bar cropped from the legend; the numbers are set as text."""
+    path, sz = crop(name, (131, 123, 259, 126 + 86 * (len(vals) - 1)), "bar_" + name); picture(s, path, x, y, wbar, hbar)
+    for i, v in enumerate(vals): label(s, x + wbar + 1.2, y + hbar * i / (len(vals) - 1) - 2, 12, 4, "{:,}".format(v), anchor=MSO_ANCHOR.MIDDLE)
 
 # ------------------------------------------------ coupling singularity ------------------------------------------------
 cam = Cam("camera_geom_10_30.json"); low = Cam("camera_below.json"); zm = Cam("camera_zoom_L0.json")
@@ -62,24 +67,23 @@ letter(s, XL, YT, "a")
 b = bbox("below1600_L0_noedge.png"); hb = b[3] - b[1] + 12; sb = PH / hb
 path, sz = crop("below1600_L0_noedge.png", (b[0] - 6, b[1] - 6, b[2] + 6, b[3] + 6), "below.png"); wb = sz[0] * sb
 xb, yb = XR + (PW - wb) / 2, YT; picture(s, path, xb, yb, wb, sz[1] * sb)
-FW = 34.0 * 0.62; zc = low(PEAK); half = FW / 2 * low.k; q0 = (xb + (zc[0] - half - b[0] + 6) * sb, yb + (zc[1] - half * PH / PW - b[1] + 6) * sb)
+FW = 34.0 * 0.62; zc = low(PEAK); half = FW / 2 * low.k; q0 = (xb + (zc[0] - half + 0.11 * half - b[0] + 6) * sb, yb + (zc[1] - half * PH / PW - b[1] + 6) * sb)
 box(s, MSO_SHAPE.RECTANGLE, q0[0], q0[1], 2 * half * sb, 2 * half * sb * PH / PW, fill=None, lw=1.0); label(s, q0[0] - 9.8, q0[1] + 2 * half * sb * PH / PW - 0.6, 9, 4, "(c, d)", align=PP_ALIGN.RIGHT)
 letter(s, XR, YT, "b")
 # (c, d) detail, identical camera and field
-P1 = np.array(json.load(open("fe_renders/contour_L1_info.json"))["peak_xyz"]); hw = FW / 2 * zm.k; dq = zm(P1) - zm(PEAK); D1 = dq / (2 * hw) * PW; print("h/2 peak offset mm", D1); zbox = (1200 - hw, 900 - hw * PH / PW, 1200 + hw, 900 + hw * PH / PW)
+P1 = np.array(json.load(open(".//rb/contour_L1_info.json"))["peak_xyz"]); hw = FW / 2 * zm.k; dq = zm(P1) - zm(PEAK); D1 = dq / (2 * hw) * PW; print("h/2 peak offset mm", D1); SH = 0.055; zbox = (1200 - hw + 2 * SH * hw, 900 - hw * PH / PW, 1200 + hw + 2 * SH * hw, 900 + hw * PH / PW)
+PK = {"c": "1,567 MPa", "d": "1,966 MPa"}
 for t, x, lt, ox, oy in [("L0", XL, "c", 0, 0), ("L1", XR, "d", *D1)]:
     path, sz = crop("zoom1600_%s_semi.png" % t, zbox, "zoom_%s.png" % t); picture(s, path, x, YB, PW, PH)
-    box(s, MSO_SHAPE.RECTANGLE, x, YB, PW, PH, fill=None, lw=0.5); circle(s, x + PW / 2 + ox, YB + PH / 2 + oy, 7.0, lw=1.0); letter(s, x, YB, lt)
-b = bbox("legend1600_L1.png", 4); path, sz = crop("legend1600_L1.png", b, "legend1600.png"); lw_ = 14.5
-picture(s, path, 154.3, YB + 4.5, lw_, lw_ * sz[1] / sz[0]); label(s, 154.3, YB - 0.2, 14, 4, "MPa")
+    box(s, MSO_SHAPE.RECTANGLE, x, YB, PW, PH, fill=None, lw=0.5); circle(s, x + PW / 2 + ox - SH * PW, YB + PH / 2 + oy, 7.0, lw=1.0); letter(s, x, YB, lt); label(s, x + PW * 0.52 + ox, YB + PH / 2 + oy - 2.4, 15, 4, PK[lt], align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+colorbar(s, "legend1600_L1.png", [1966] + list(range(1600, -1, -160)), 154.3, YB + 6.5, 4.5, 41.0); label(s, 154.3, YB - 0.2, 14, 4, "MPa")
 out(p, "Fig_coupling")
 
 # ------------------------------------------------ concave crease ------------------------------------------------
-w, h = 49.2, 38.0; p, s = new(170, 43.3); FWc = 11.2; cc = Cam("camera_crease_L0.json"); hw = FWc / 2 * cc.k; bx = (1200 - hw, 900 - hw * h / w, 1200 + hw, 900 + hw * h / w)
+w, h = 49.2, 38.0; p, s = new(170, 43.3); FWc = 11.2; cc = Cam("camera_creaseD_L0.json"); hw = FWc / 2 * cc.k; bx = (1200 - hw, 900 - hw * h / w, 1200 + hw, 900 + hw * h / w)
 for k, t in enumerate(["L0", "L1", "L2"]):
-    path, sz = crop("crease_%s_flat.png" % t, bx, "crease_%s.png" % t); x = 0.8 + k * 51.4; picture(s, path, x, 4.8, w, h)
-    box(s, MSO_SHAPE.RECTANGLE, x, 4.8, w, h, fill=None, lw=0.5); circle(s, x + w / 2, 4.8 + h / 2, 5.0, lw=1.0); letter(s, x, 4.8, "abc"[k])
-b = bbox("legend700_L2.png", 4); path, sz = crop("legend700_L2.png", b, "legend700.png"); lw_ = 12.6
-picture(s, path, 156.0, 9.3, lw_, lw_ * sz[1] / sz[0]); label(s, 156.0, 4.6, 13, 4, "MPa")
+    path, sz = crop("creaseD_%s_flat.png" % t, bx, "crease_%s.png" % t); x = 0.8 + k * 51.4; picture(s, path, x, 4.8, w, h)
+    box(s, MSO_SHAPE.RECTANGLE, x, 4.8, w, h, fill=None, lw=0.5); circle(s, x + w / 2, 4.8 + h / 2, 5.0, lw=1.0); letter(s, x, 4.8, "abc"[k]); box(s, MSO_SHAPE.RECTANGLE, x + w / 2 - 7, 4.8 + h / 2 - 8.6, 14, 4.2, ["306 MPa", "354 MPa", "411 MPa"][k], lw=0.4)
+colorbar(s, "legend450_L2.png", list(range(450, -1, -45)), 156.0, 11.0, 4.0, 30.5); label(s, 156.0, 4.6, 13, 4, "MPa")
 out(p, "Fig_crease")
 print("ok")

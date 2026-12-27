@@ -1,7 +1,7 @@
-import sys; sys.path.insert(0, ".")
+import sys; sys.path.insert(0, "./")
 from pptfig import *
 from PIL import Image
-P = "panels"; O = "ppt/"
+P = ".//panels"; O = ".//ppt/"
 def put(s, name, x, y, wmm):
     im = Image.open("%s/%s.png" % (P, name)); h = wmm * im.size[1] / im.size[0]
     picture(s, "%s/%s.png" % (P, name), x, y, wmm, h); return h
@@ -13,5 +13,7 @@ for k, n in enumerate(["auto_pointnet", "auto_gboost", "fpass_pointnet", "fpass_
     x, y = 0.5 + (k % 2) * 85, 16 + (k // 2) * 65; put(s, n, x, y, 84); letter(s, x, y, "abcd"[k])
 out(p, "Fig_auto")
 p, s = new(170, 67); put(s, "shift_cov", 0.5, 4.5, 84); put(s, "shift_auto", 85.5, 4.5, 84); letter(s, 0.5, 4.5, "a"); letter(s, 85.5, 4.5, "b"); out(p, "Fig_shift")
-p, s = new(170, 71); put(s, "refinement", 0.5, 4.5, 88); put(s, "crease_growth", 89.5, 4.5, 80); letter(s, 0.5, 4.5, "a"); letter(s, 89.5, 4.5, "b"); out(p, "Fig_refinement")
+import os
+if os.path.exists(P + "/crease_growth.png"):
+    p, s = new(170, 71); put(s, "refinement", 0.5, 4.5, 88); put(s, "crease_growth", 89.5, 4.5, 80); letter(s, 0.5, 4.5, "a"); letter(s, 89.5, 4.5, "b"); out(p, "Fig_refinement")
 print("ok")
