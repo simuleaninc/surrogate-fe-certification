@@ -32,7 +32,7 @@ The repository contains:
 | `random_sample/mesh_rule.py`, `.json` | Design-level rule with the mesh factor in the pass threshold. |
 | `random_sample/stl_check.py` | Concave edges of the distributed surface files (STL) near each h/4 peak. |
 | `random_sample/abaqus_peaks.zip`, `abaqus_at_peak_h2.zip` | Peak files read from the Abaqus results, and stress near the h/4 peak location on the dataset and h/2 meshes. `summary.py` prints the numbers of Section 3.1 from the tables. |
-| `checks/` | Fixed calibration/test split, FE counts per surrogate with intervals, exceedance by stress level, lognormal comparison, unseen seed shapes (`checks.py`). |
+| `checks/` | Fixed calibration/test split, FE counts per surrogate with intervals, exceedance by stress level, lognormal comparison, unseen seed shapes (`checks.py`), and bootstrap intervals of the design-level results (`bootstrap_design.py 1000 120 checks/bootstrap_design.json`). |
 | `refinement/refinement_table.csv` | Raw and far-field peaks of 12 designs × 4 load cases on the dataset mesh, at h/2 and at local h/4 with zones at 70% (`far_L2`) and 85% (`far_L2_f085`) of the far-field peak. |
 | `refinement/growth_at_peak.csv` | Stress at the h/4 peak location on the three meshes, and the distance to the peak of the coarser meshes. |
 | `refinement/crease_angle.json` | Concave angle at each h/4 peak. |
