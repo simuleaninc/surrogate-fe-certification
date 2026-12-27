@@ -1,4 +1,4 @@
-"""Revision analyses (reviewer points):
+"""Additional analyses:
 A  design-level (simultaneous) certification over the four load cases
 B  per-class sample sizes, failing-check counts, Beta law of training-conditional coverage
 C  far-field radius sensitivity (r > 3, 6, 10 mm) with gradient boosting retrained here
