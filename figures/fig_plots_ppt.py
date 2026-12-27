@@ -1,7 +1,7 @@
-import sys; sys.path.insert(0, "./")
+import sys; sys.path.insert(0, ".")
 from pptfig import *
 from PIL import Image
-P = ".//panels"; O = ".//ppt/"
+P = "./panels"; O = "./ppt/"
 def put(s, name, x, y, wmm):
     im = Image.open("%s/%s.png" % (P, name)); h = wmm * im.size[1] / im.size[0]
     picture(s, "%s/%s.png" % (P, name), x, y, wmm, h); return h

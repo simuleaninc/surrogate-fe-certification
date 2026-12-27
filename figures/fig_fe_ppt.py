@@ -1,10 +1,10 @@
 """FE-image figures as PowerPoint slides. Abaqus/CAE renders are only cropped; arrows, markers and letters are
 separate PowerPoint objects placed at the projected positions of model nodes (parallel camera of the render)."""
 import sys, os, json, numpy as np
-sys.path.insert(0, "./")
+sys.path.insert(0, ".")
 from pptfig import *
 from PIL import Image
-R = ".//rb"; O = ".//ppt/"; C = O + "crops"; os.makedirs(C, exist_ok=True)
+R = "./rb"; O = "./ppt/"; C = O + "crops"; os.makedirs(C, exist_ok=True)
 def bbox(name, pad=0):
     a = np.array(Image.open(os.path.join(R, name)).convert("L")) < 250
     ys, xs = np.where(a.any(1))[0], np.where(a.any(0))[0]
@@ -71,7 +71,7 @@ FW = 34.0 * 0.62; zc = low(PEAK); half = FW / 2 * low.k; q0 = (xb + (zc[0] - hal
 box(s, MSO_SHAPE.RECTANGLE, q0[0], q0[1], 2 * half * sb, 2 * half * sb * PH / PW, fill=None, lw=1.0); label(s, q0[0] - 9.8, q0[1] + 2 * half * sb * PH / PW - 0.6, 9, 4, "(c, d)", align=PP_ALIGN.RIGHT)
 letter(s, XR, YT, "b")
 # (c, d) detail, identical camera and field
-P1 = np.array(json.load(open(".//rb/contour_L1_info.json"))["peak_xyz"]); hw = FW / 2 * zm.k; dq = zm(P1) - zm(PEAK); D1 = dq / (2 * hw) * PW; print("h/2 peak offset mm", D1); SH = 0.055; zbox = (1200 - hw + 2 * SH * hw, 900 - hw * PH / PW, 1200 + hw + 2 * SH * hw, 900 + hw * PH / PW)
+P1 = np.array(json.load(open("./rb/contour_L1_info.json"))["peak_xyz"]); hw = FW / 2 * zm.k; dq = zm(P1) - zm(PEAK); D1 = dq / (2 * hw) * PW; print("h/2 peak offset mm", D1); SH = 0.055; zbox = (1200 - hw + 2 * SH * hw, 900 - hw * PH / PW, 1200 + hw + 2 * SH * hw, 900 + hw * PH / PW)
 PK = {"c": "1,567 MPa", "d": "1,966 MPa"}
 for t, x, lt, ox, oy in [("L0", XL, "c", 0, 0), ("L1", XR, "d", *D1)]:
     path, sz = crop("zoom1600_%s_semi.png" % t, zbox, "zoom_%s.png" % t); picture(s, path, x, YB, PW, PH)

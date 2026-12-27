@@ -1,5 +1,5 @@
 # ---------------- label refinement (two panels, 88 and 80 mm) ----------------
-t = pd.read_csv(os.path.join(A5, "v6", "v6_table.csv")); LCS = ["VER", "HOR", "DIA", "TOR"]
+t = pd.read_csv(os.path.join(A5, "random_sample", "v6_table.csv")); LCS = ["VER", "HOR", "DIA", "TOR"]
 SA = [("x", "black", 0.8, 3.4, "Raw label, $h$/2"), ("v", "white", 0.6, 3.6, "Far-field label, $h$/2"), ("v", "0.55", 0.6, 3.6, "Far-field label, local $h$/4")]
 fig = plt.figure(figsize=(88 * MM, 66 * MM)); ax = fig.add_axes([0.13, 0.14, 0.85, 0.83]); rng = np.random.default_rng(0)
 for i, L in enumerate(LCS):
@@ -13,8 +13,8 @@ ax.set_xticks(range(4)); ax.set_xticklabels([LCN[l.lower()[:3]] for l in LCS]); 
 ax.set_xlabel("Load case"); ax.set_ylabel("Ratio to the peak on the dataset mesh")
 ax.set_xlim(-0.55, 3.55); ax.set_ylim(0.95, 2.25); leg(ax, loc="upper right", borderaxespad=0.5, handletextpad=0.3, labelspacing=0.3)
 save(fig, "refinement")
-k = pd.DataFrame(json.load(open(os.path.join(A5, "v6", "kink_v6.json")))); m = t[t["sample"] == 1].merge(k, on=["design", "lc"])
-gf = os.path.join(A5, "v6", "growth_v6.csv")
+k = pd.DataFrame(json.load(open(os.path.join(A5, "random_sample", "kink_v6.json")))); m = t[t["sample"] == 1].merge(k, on=["design", "lc"])
+gf = os.path.join(A5, "random_sample", "growth_v6.csv")
 if os.path.exists(gf): m = m.merge(pd.read_csv(gf), on=["design", "lc"]); m["g"] = 100 * (m.at_L2 / m.at_L1 - 1)
 else: m["g"] = 100 * (m.far_L2 / m.far_L1 - 1); print("WARNING growth peak to peak")
 MK = {"ver": ("o", "black"), "hor": ("s", "white"), "dia": ("^", "0.55"), "tor": ("D", "white")}

@@ -1,10 +1,10 @@
-"""v4 data plots, one PNG per panel (house style of article_writing_rules_v2, Sec. 10.4).
+"""Data plots of the paper, one PNG per panel. Run from figures/; panels go to figures/panels/.
 Times New Roman, ticks and axis titles 8 pt, legend 7 pt in a white box with a thin black border inside the frame,
 closed frame with inward major and minor ticks on four sides, no grid, no titles, grayscale. PNG at 1000 dpi."""
 import os, sys, json, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt, matplotlib.ticker as mt
-A5 = "."; OUT = os.path.join(A5, "v6", "panels"); os.makedirs(OUT, exist_ok=True)
+A5 = os.path.join("..", "analysis"); OUT = "panels"; os.makedirs(OUT, exist_ok=True)
 MM = 1 / 25.4
 import matplotlib._mathtext as _mm; _mm.SHRINK_FACTOR = 0.78   # subscripts of 8 pt text at 6.2 pt
 plt.rcParams.update({
@@ -28,7 +28,7 @@ def frame(ax):
 MINUS = lambda s: s.replace("-", "\u2212")
 LCN = {"ver": "Vertical", "hor": "Horizontal", "dia": "Diagonal", "tor": "Torsion"}
 
-if os.path.exists(os.path.join(A5, "v6", "v6_table.csv")): exec(open(os.path.join(A5, "v6", "fig_ref.py")).read())
+if os.path.exists(os.path.join(A5, "random_sample", "v6_table.csv")): exec(open("fig_ref.py").read())
 MK = {"ver": ("o", "black"), "hor": ("s", "white"), "dia": ("^", "0.55"), "tor": ("D", "white")}
 # ---------------- parity (two panels, 65 mm each) ----------------
 for tag, lim in [("raw", (200, 3000)), ("far6", (80, 2000))]:
@@ -42,18 +42,18 @@ for tag, lim in [("raw", (200, 3000)), ("far6", (80, 2000))]:
     ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(lim); ax.set_ylim(lim)
     tk = [t for t in [100, 200, 500, 1000, 2000] if lim[0] <= t <= lim[1]]
     for a_ in (ax.xaxis, ax.yaxis):
-        a_.set_major_locator(mt.FixedLocator(tk)); a_.set_major_formatter(mt.FixedFormatter([str(t) for t in tk])); a_.set_minor_formatter(mt.NullFormatter())
+        a_.set_major_locator(mt.FixedLocator(tk)); a_.set_major_formatter(mt.FixedFormatter(["{:,}".format(t) for t in tk])); a_.set_minor_formatter(mt.NullFormatter())
     ax.set_xlabel(r"FE label, $y$ (MPa)"); ax.set_ylabel(r"Surrogate prediction, $\hat{y}$ (MPa)")
     leg(ax, loc="upper left", handletextpad=0.2, borderaxespad=0.5, markerscale=1.3)
     save(fig, "parity_%s" % tag)
 
 # ---------------- exchangeable: automation and P(pass|fail) vs alpha (2 x 2, 85 mm each) ----------------
-ex = pd.read_csv(os.path.join(A5, "v5", "an", "far6", "results", "exchangeable_summary.csv"))
+ex = pd.read_csv(os.path.join(A5, "far6", "results", "exchangeable_summary.csv"))
 SCH = [("cp", "marginal", "Factor, marginal", "-", "o", "white"), ("cp", "lc", "Factor, load case", (0, (7, 2)), "s", "black"),
        ("cp", "lc_kt", r"Factor, load case $\times$ $k_{99}$", (0, (3, 1.5)), "^", "0.8"),
        ("lab", "marginal", "Label-conditional, pooled", (0, (1, 1.5)), "D", "0.55"), ("lab", "lc", "Label-conditional, load case", (0, (5, 1.5, 1, 1.5)), "v", "white")]
 for model in ["pointnet", "gboost"]:
-    for col, yl, nm in [("automation", "Certified share of checks", "auto"), ("false_safe_given_fail", r"Failing checks passed, $P(d=\mathrm{pass}\mid y>S)$", "fpass")]:
+    for col, yl, nm in [("automation", "Certified share of checks", "auto"), ("false_safe_given_fail", r"Failing checks passed, $\mathrm{P}(d=\mathrm{pass}\mid y>S)$", "fpass")]:
         fig = plt.figure(figsize=(84 * MM, 60 * MM)); ax = fig.add_axes([0.15, 0.155, 0.82, 0.82])
         for kk, (rule, sch, lab, ls, mk, mf) in enumerate(SCH):
             dg = [0.92, 0.96, 1.0, 1.04, 1.08][kk]
@@ -70,12 +70,12 @@ for model in ["pointnet", "gboost"]:
         if col == "automation":
             ax.set_ylim(-0.03, 1.03); ax.yaxis.set_major_locator(mt.FixedLocator([0, 0.2, 0.4, 0.6, 0.8, 1.0])); ax.yaxis.set_minor_locator(mt.MultipleLocator(0.1))
         else:
-            ax.plot([0.008, 0.125], [0.008, 0.125], color="0.55", lw=0.9, label=r"$P=\alpha$")
+            ax.plot([0.008, 0.125], [0.008, 0.125], color="0.55", lw=0.9, label=r"$\mathrm{P}=\alpha$")
             ax.set_yscale("log"); ax.set_ylim(1e-3, 1)
             ax.yaxis.set_major_locator(mt.FixedLocator([0.001, 0.01, 0.1, 1])); ax.yaxis.set_major_formatter(mt.FixedFormatter(["0.001", "0.01", "0.1", "1"]))
             ax.yaxis.set_minor_formatter(mt.NullFormatter())
             if model == "pointnet":
-                h, l = ax.get_legend_handles_labels(); o = [l.index(z[2]) for z in SCH] + [l.index(r"$P=\alpha$")]
+                h, l = ax.get_legend_handles_labels(); o = [l.index(z[2]) for z in SCH] + [l.index(r"$\mathrm{P}=\alpha$")]
                 fl = plt.figure(figsize=(168 * MM, 11 * MM)); L = fl.legend([h[z] for z in o], [l[z] for z in o], loc="center", ncol=3, handlelength=3.2, columnspacing=2.2, labelspacing=0.35, borderpad=0.4); L.get_frame().set_linewidth(0.5); save(fl, "auto_legend")
         save(fig, "%s_%s" % (nm, model))
 
@@ -94,7 +94,7 @@ for q, nm in enumerate(["Vertical", "Horizontal", "Diagonal", "Torsion"]): ax.te
 for q in (2.5, 5.5, 8.5): ax.axvline(q, color="0.45", lw=0.5, ls=(0, (1, 1.5)))
 ax.xaxis.set_minor_locator(mt.NullLocator()); ax.set_xlim(-0.6, 11.6); ax.set_ylim(0.76, 1.01)
 ax.yaxis.set_major_locator(mt.MultipleLocator(0.05)); ax.yaxis.set_minor_locator(mt.MultipleLocator(0.01))
-ax.set_ylabel(r"Coverage, $P(y\leq\gamma_{\mathrm{AI}}\,\hat{y}\mid c)$"); ax.set_xlabel(r"Class, $c$ ($k_{99}$ tertile and load case)", labelpad=14)
+ax.set_ylabel(r"Coverage, $\mathrm{P}(y\leq\gamma_{\mathrm{AI}}\,\hat{y}\mid c)$"); ax.set_xlabel(r"Class, $c$ ($k_{99}$ tertile and load case)", labelpad=14)
 leg(ax, loc="lower left", borderaxespad=0.5, ncol=2, handletextpad=0.3, columnspacing=1.2)
 save(fig, "classcov")
 
@@ -103,9 +103,9 @@ sh = pd.read_csv(os.path.join(A5, "raw", "results", "shift_summary.csv"))
 wt = pd.read_csv(os.path.join(A5, "raw", "results", "weighted.csv")); wt = wt[wt.model == "pointnet"].groupby("target").mean(numeric_only=True)
 TG = [("ood_latent", "DeepJEB latent-space OOD"), ("ood_performance", "DeepJEB performance-based OOD"), ("simjeb", "SimJEB")]
 ST = [("-", "o", "black"), ((0, (6, 2)), "s", "white"), ((0, (1, 1.5)), "^", "0.55")]; WX = -16
-for col, yl, nm in [("coverage_upper", r"Coverage, $P(y\leq\gamma_{\mathrm{AI}}\,\hat{y})$", "shift_cov"), ("automation", "Certified share of checks", "shift_auto")]:
+for col, yl, nm in [("coverage_upper", r"Coverage, $\mathrm{P}(y\leq\gamma_{\mathrm{AI}}\,\hat{y})$", "shift_cov"), ("automation", "Certified share of checks", "shift_auto")]:
     fig = plt.figure(figsize=(84 * MM, 62 * MM)); ax = fig.add_axes([0.15, 0.15, 0.82, 0.82])
-    ax.axvspan(2.2, 18.5, color="0.90", lw=0); ax.axvline(-6.5, color="0.45", lw=0.5, ls=(0, (1, 1.5)))
+    ax.axvspan(3.5, 17.0, color="0.90", lw=0); ax.axvline(-6.5, color="0.45", lw=0.5, ls=(0, (1, 1.5)))
     for q, ((t, lab), (ls, mk, mf)) in enumerate(zip(TG, ST)):
         dx = (q - 1) * 0.95
         d = sh[(sh.model == "pointnet") & (sh.rule == "cp") & (sh.scheme == "lc") & (sh.target == t)].sort_values("N"); d = d[d.N != 10]
